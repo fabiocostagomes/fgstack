@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Garden"
+  short_description: "Audit and prune a repo for fast, low-friction agent workflows"
+  default_prompt: "Use $repo-garden to run a read-only garden audit and propose a ranked pruning plan."

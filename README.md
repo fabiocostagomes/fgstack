@@ -28,6 +28,7 @@ Inspired by and adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack)
 | `review-loop` | `"review loop"` / `"sol loop"` | Iterative cross-model local code review with risk-adjusted effort and quota fallback. |
 | `council` | `"council"` / `"council --full"` | Tiered multi-provider review: 2 providers (default) or 3 providers across 3 model families (`--full`), with targeted re-checks. |
 | `wave-orchestrator` | `"wave"` / `"orchestrate waves"` | Runs multi-slice epics: Phase 0 read-only audit → Linear plan → parallel worktree waves → serialized heavy local builds → `review-loop` → clean merge. |
+| `repo-garden` | `"repo garden"` / `"garden audit"` | Read-only 5-bed audit (fast feedback loops, giant files, living docs + anti-drift guard, dead code, heavy assets) that hands approved pruning to `wave-orchestrator`. |
 | `full-send` | `"full send"` | Autonomous end-to-end delivery from implementation to merged PR (proof, `review-loop`, Linear, `file-pr`, `babysit-pr`, merge). |
 | `full-stop` | `"full stop"` | Same workflow as `full-send`, but stops with the PR verified, reviewed, and ready for you to merge. |
 | `file-pr` | `"file a PR"` | Concise, problem-first PR with verification proof, optional Linear link, and model attribution. |
@@ -42,6 +43,7 @@ Inspired by and adapted from [t3dotgg/tstack](https://github.com/t3dotgg/tstack)
 - `full-send` uses `review-loop`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `full-stop` uses `full-send`.
 - `wave-orchestrator` uses `review-loop`, `file-pr`, and `babysit-pr`.
+- `repo-garden` uses `wave-orchestrator`, `review-loop`, `file-pr`, and `babysit-pr`.
 - `takeover` uses `modernize`, `review-loop`, `file-pr`, `babysit-pr`, and `leaving-pr-comments`.
 - `file-pr`, `babysit-pr`, `modernize`, and `catch-up` use `leaving-pr-comments`.
 
