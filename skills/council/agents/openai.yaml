@@ -1,0 +1,4 @@
+interface:
+  display_name: "Council"
+  short_description: "Tiered 2-provider (default) or 3-provider (--full) cross-family review"
+  default_prompt: "Use $council to get an independent multi-provider review of this work."

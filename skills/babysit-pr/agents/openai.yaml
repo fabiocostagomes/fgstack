@@ -1,0 +1,4 @@
+interface:
+  display_name: "Babysit PR"
+  short_description: "Monitor a PR through CI checks, merge state, and real review threads"
+  default_prompt: "Use $babysit-pr to watch this PR until checks pass and it is ready."

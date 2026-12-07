@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Loop"
+  short_description: "Iterative cross-model local code review with quota fallback"
+  default_prompt: "Use $review-loop to review my changes with an independent reviewer until clean."

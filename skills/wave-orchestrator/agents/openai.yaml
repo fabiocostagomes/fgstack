@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wave Orchestrator"
+  short_description: "Coordinate multi-slice epics in parallel worktrees with RAM-safe builds"
+  default_prompt: "Use $wave-orchestrator to plan and execute this work in supervised parallel waves."

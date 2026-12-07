@@ -1,0 +1,11 @@
+# Private local routing, subscription budgets, and workspace rules
+local/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/

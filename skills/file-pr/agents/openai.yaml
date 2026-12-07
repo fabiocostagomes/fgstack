@@ -1,0 +1,4 @@
+interface:
+  display_name: "File PR"
+  short_description: "Open a concise, problem-first PR with verification proof and Linear link"
+  default_prompt: "Use $file-pr to open a pull request for this branch."

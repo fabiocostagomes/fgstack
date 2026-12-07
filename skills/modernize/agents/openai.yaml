@@ -1,0 +1,4 @@
+interface:
+  display_name: "Modernize PR"
+  short_description: "Rebase and honestly reassess an aging pull request"
+  default_prompt: "Use $modernize to rebase this PR on its current base, check for conceptual conflicts, and advise whether it should stay open."
