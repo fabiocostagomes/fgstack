@@ -60,8 +60,13 @@ cd fgstack
 cp routing.example.md local/routing.local.md
 # Edit local/routing.local.md to match your subscriptions and workspace paths
 
-# Symlink skills into ~/.agents/skills, ~/.claude/skills, ~/.codex/skills
-# and link local/routing.local.md -> ~/.config/fgstack/routing.md
+# Optional: always-on harness instructions (gitignored)
+cp global-instructions.example.md local/global-instructions.md
+
+# Symlink skills into ~/.agents/skills, ~/.claude/skills, and ~/.codex/skills.
+# Link local/routing.local.md -> ~/.config/fgstack/routing.md.
+# When local/global-instructions.md exists, link it into Claude, Codex, Gemini,
+# and OpenCode, and install a Cursor rule from local/fgstack-routing.mdc.
 ./scripts/install.sh
 ```
 
@@ -69,7 +74,7 @@ Useful installer flags:
 
 ```bash
 ./scripts/install.sh --dry-run    # Preview symlinks without changing anything
-./scripts/install.sh --check      # Verify all symlinks and local routing health
+./scripts/install.sh --check      # Verify symlinks, routing, and global instructions
 ./scripts/install.sh --uninstall  # Remove only symlinks managed by this repo
 ```
 
@@ -89,7 +94,10 @@ At runtime, skills resolve model routing in this order:
 
 See [`routing.example.md`](routing.example.md) for a complete template covering
 worktree-safe profile detection (`git rev-parse --git-common-dir`), cost-safe
-model options, fallback chains, and build concurrency limits.
+model options, fallback chains, and build concurrency limits. Copy
+[`global-instructions.example.md`](global-instructions.example.md) to
+`local/global-instructions.md` when every harness should load that routing
+file before delegation or heavy local builds.
 
 ## Requirements
 
@@ -102,9 +110,14 @@ model options, fallback chains, and build concurrency limits.
 ## Tests
 
 ```bash
+python3 scripts/validate_stack.py
 python3 -m unittest discover -s tests -v
 ./scripts/install.sh --check
 ```
+
+`scripts/validate_stack.py` checks skill frontmatter, `agents/openai.yaml`,
+the Skills table in this README, executable script syntax, and that `local/`
+stays untracked. GitHub Actions runs the same checks on `main` and pull requests.
 
 ## Attribution & License
 

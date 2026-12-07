@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# install.sh — Symlink fgstack skills into local agent harnesses and link local routing.
+# install.sh — Symlink fgstack skills, local routing, and optional global instructions.
 # Usage:
 #   ./scripts/install.sh              Install/update symlinks
 #   ./scripts/install.sh --dry-run    Preview changes without modifying filesystem
-#   ./scripts/install.sh --check      Verify symlinks and routing health
+#   ./scripts/install.sh --check      Verify symlinks, routing, and global instructions
 #   ./scripts/install.sh --uninstall  Remove symlinks pointing into this repo
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd -P)"
 SKILLS_SRC="${REPO_ROOT}/skills"
 LOCAL_ROUTING="${REPO_ROOT}/local/routing.local.md"
+GLOBAL_INSTRUCTIONS="${REPO_ROOT}/local/global-instructions.md"
+CURSOR_MDC="${REPO_ROOT}/local/fgstack-routing.mdc"
+CURSOR_RULE_DEST="${HOME}/.cursor/rules/fgstack-routing.mdc"
 
 AGENTS_SKILLS_DIR="${HOME}/.agents/skills"
 CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
@@ -117,6 +120,78 @@ link_one() {
   log "LINK $dst -> $src"
 }
 
+render_cursor_mdc() {
+  local dest="$1"
+  {
+    printf '%s\n' "---"
+    printf '%s\n' "description: Load fgstack local routing and build guardrails"
+    printf '%s\n' "alwaysApply: true"
+    printf '%s\n' "---"
+    printf '\n'
+    cat "$GLOBAL_INSTRUCTIONS"
+  } > "$dest"
+}
+
+sync_cursor_mdc() {
+  local tmp
+  if [[ "$MODE" == "dry-run" ]]; then
+    log "PLAN write ${CURSOR_MDC} (Cursor MDC frontmatter + local/global-instructions.md)"
+    return 0
+  fi
+
+  tmp="$(mktemp)"
+  render_cursor_mdc "$tmp"
+  if [[ "$MODE" == "check" ]]; then
+    if [[ ! -f "$CURSOR_MDC" ]]; then
+      warn "MISSING  ${CURSOR_MDC}"
+      status=1
+    elif ! cmp -s "$tmp" "$CURSOR_MDC"; then
+      warn "STALE ${CURSOR_MDC} (content does not match local/global-instructions.md)"
+      status=1
+    else
+      log "OK   ${CURSOR_MDC} (content matches)"
+    fi
+    rm -f "$tmp"
+    return 0
+  fi
+
+  if [[ -f "$CURSOR_MDC" ]] && cmp -s "$tmp" "$CURSOR_MDC"; then
+    rm -f "$tmp"
+    log "OK   ${CURSOR_MDC} (up to date)"
+    return 0
+  fi
+  mv "$tmp" "$CURSOR_MDC"
+  log "WROTE ${CURSOR_MDC}"
+}
+
+link_global_instructions() {
+  link_one "$GLOBAL_INSTRUCTIONS" "${HOME}/.claude/CLAUDE.md"
+  link_one "$GLOBAL_INSTRUCTIONS" "${HOME}/.codex/AGENTS.md"
+  link_one "$GLOBAL_INSTRUCTIONS" "${HOME}/.gemini/GEMINI.md"
+  link_one "$GLOBAL_INSTRUCTIONS" "${HOME}/.config/opencode/AGENTS.md"
+}
+
+install_global_instructions() {
+  if [[ "$MODE" == "uninstall" ]]; then
+    link_global_instructions
+    link_one "$CURSOR_MDC" "$CURSOR_RULE_DEST"
+    return 0
+  fi
+
+  if [[ ! -f "$GLOBAL_INSTRUCTIONS" ]]; then
+    if [[ "$MODE" == "check" ]]; then
+      log "INFO Global harness instructions not configured (${GLOBAL_INSTRUCTIONS} missing; optional)"
+    else
+      log "INFO Skipping global instruction links: copy global-instructions.example.md to local/global-instructions.md"
+    fi
+    return 0
+  fi
+
+  link_global_instructions
+  sync_cursor_mdc
+  link_one "$CURSOR_MDC" "$CURSOR_RULE_DEST"
+}
+
 if [[ ! -d "$SKILLS_SRC" ]]; then
   echo "Error: skills directory not found at $SKILLS_SRC" >&2
   exit 1
@@ -157,6 +232,8 @@ else
     log "INFO Skipping routing link: copy routing.example.md to local/routing.local.md to enable local profiles"
   fi
 fi
+
+install_global_instructions
 
 # Check executable bit on helper scripts
 pr_wait="${SKILLS_SRC}/babysit-pr/scripts/pr-wait"

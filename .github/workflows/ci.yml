@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax-check installer
+        run: bash -n scripts/install.sh
+
+      - name: Validate stack layout
+        run: python3 scripts/validate_stack.py
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
